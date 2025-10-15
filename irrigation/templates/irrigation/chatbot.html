@@ -1,0 +1,153 @@
+{% extends 'irrigation/base_app.html' %}
+{% block title %}Assistant IA - Smart Urban Irrigation{% endblock %}
+
+{% block content %}
+<header class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl font-bold text-gray-800">Assistant IA</h1>
+    </div>
+</header>
+
+<main class="flex-1 flex flex-col overflow-hidden">
+    <!-- Zone de conversation -->
+    <div id="chat-log" class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Message de bienvenue de l'IA (statique) -->
+        <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-500 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+            </div>
+            <div class="bg-white p-4 rounded-lg rounded-tl-none shadow-md max-w-lg">
+                <p class="text-sm text-gray-700">Bonjour ! Je suis l'assistant Smart Urban Irrigation. Posez-moi une question sur l'état du système d'irrigation.</p>
+            </div>
+        </div>
+        <!-- Les messages de la conversation seront injectés ici par JavaScript -->
+    </div>
+
+    <!-- Barre de saisie -->
+    <div class="p-6 bg-white border-t">
+        <form id="chat-form" class="flex items-center gap-4">
+            {% csrf_token %}
+            <input type="text" id="chat-input" name="question" class="flex-1 block w-full rounded-full border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" placeholder="Posez votre question ici..." required autocomplete="off">
+            <button type="submit" id="submit-button" class="inline-flex items-center justify-center h-10 w-10 rounded-full text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+            </button>
+        </form>
+    </div>
+</main>
+<script>
+    // --- ÉLÉMENTS DU DOM ---
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // --- HISTORIQUE DE CONVERSATION ---
+    // Stocke toutes les questions/réponses au format compatible avec Gemini ou OpenAI
+    let conversationHistory = [];
+
+    // --- FONCTION D’AFFICHAGE DES MESSAGES ---
+    function addMessage(sender, message) {
+        let messageHtml = '';
+
+        if (sender === 'user') {
+            messageHtml = `
+                <div class="flex items-start gap-4 justify-end">
+                    <div class="bg-gray-800 text-white p-4 rounded-lg rounded-br-none shadow-md max-w-lg">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-400 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                </div>`;
+        } else if (sender === 'ai') {
+            messageHtml = `
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-500 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg rounded-tl-none shadow-md max-w-lg">
+                        <p class="text-sm whitespace-pre-wrap">${message}</p>
+                    </div>
+                </div>`;
+        } else { // Indicateur de chargement
+            messageHtml = `
+                <div class="flex items-start gap-4" id="loading-indicator">
+                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-500 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg rounded-tl-none shadow-md max-w-lg flex items-center space-x-2">
+                        <span class="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                        <span class="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                        <span class="h-2 w-2 bg-gray-400 rounded-full animate-bounce"></span>
+                    </div>
+                </div>`;
+        }
+
+        chatLog.insertAdjacentHTML('beforeend', messageHtml);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    // --- GESTION DU FORMULAIRE ---
+    chatForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const userQuestion = chatInput.value.trim();
+        if (!userQuestion) return;
+
+        // Affiche le message de l’utilisateur
+        addMessage('user', userQuestion);
+        chatInput.value = '';
+
+        // Ajoute la question dans l’historique local
+        conversationHistory.push({ role: 'user', parts: [{ text: userQuestion }] });
+
+        // Affiche l’indicateur de chargement
+        addMessage('loading');
+
+        try {
+            // Envoie la question + historique complet au backend Django
+            const response = await fetch("{% url 'irrigation:chatbot_api' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    question: userQuestion,
+                    history: conversationHistory.slice(0, -1) // Envoie tout sauf la dernière question (pour contexte)
+                })
+            });
+
+            // Retire l’indicateur de chargement
+            document.getElementById('loading-indicator').remove();
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                conversationHistory.pop(); // retire la question si erreur
+                throw new Error(errorData.error || 'Erreur réseau');
+            }
+
+            const data = await response.json();
+            const aiResponse = data.response;
+
+            // Affiche la réponse de l’IA
+            addMessage('ai', aiResponse);
+
+            // Ajoute la réponse à l’historique
+            conversationHistory.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+        } catch (error) {
+            console.error('Erreur:', error);
+            addMessage('ai', "⚠️ Une erreur s'est produite. Veuillez réessayer.");
+            conversationHistory.pop(); // retire la question si erreur
+        }
+    });
+</script>
+
+{% endblock %}

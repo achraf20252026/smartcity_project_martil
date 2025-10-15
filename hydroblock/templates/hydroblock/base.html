@@ -1,0 +1,39 @@
+<!-- Fichier : hydroblock/templates/hydroblock/base.html -->
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HydroBlock{% endblock %} - Smart City Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://rsms.me/inter/inter.css');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="h-full">
+    <div class="flex h-screen bg-gray-50">
+        <!-- Barre latérale de navigation spécifique à HydroBlock -->
+        <aside class="w-64 flex-shrink-0 bg-gray-800 text-white flex flex-col">
+            <div class="h-16 flex items-center justify-center bg-gray-900">
+                <h1 class="text-2xl font-bold text-blue-400">HydroBlock</h1>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="{% url 'hydroblock:dashboard' %}" class="flex items-center px-4 py-2 text-gray-300 hover:bg-gray-700 hover:text-white rounded-md {% if request.resolver_match.url_name == 'dashboard' %}bg-blue-600 text-white{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
+                    Dashboard
+                </a>
+                <a href="{% url 'hydroblock:chatbot' %}" class="flex items-center px-4 py-2 text-gray-300 hover:bg-gray-700 hover:text-white rounded-md {% if request.resolver_match.url_name == 'chatbot' %}bg-blue-600 text-white{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.894 8.894 0 01-4.991-1.543A1 1 0 014 14.543V14c0-2.21 2.239-4 5-4h2a1 1 0 011 1v1a1 1 0 01-1 1h-2a3 3 0 00-3 3v1a1 1 0 01-1.353.94A6.002 6.002 0 0110 4c4.418 0 8 3.134 8 7zM4.647 8.94A1 1 0 014 8V6.5A1.5 1.5 0 015.5 5h1A1.5 1.5 0 018 6.5V8a1 1 0 01-1.647.753L5.5 7.56l-.853 1.39zM14.5 5h-1A1.5 1.5 0 0012 6.5V8a1 1 0 001.647.753L14.5 7.56l.853 1.39A1 1 0 0016 8V6.5A1.5 1.5 0 0014.5 5z" clip-rule="evenodd" /></svg>
+                    Assistant IA
+                </a>
+            </nav>
+        </aside>
+        <div class="flex-1 flex flex-col overflow-hidden">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

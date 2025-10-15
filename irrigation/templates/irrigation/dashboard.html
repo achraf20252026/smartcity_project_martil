@@ -1,0 +1,153 @@
+{% extends 'irrigation/base_app.html' %}
+
+{% block title %}Dashboard - AIS-SUI{% endblock %}
+
+{% block content %}
+<header class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl font-bold text-gray-800">Vue d'ensemble de l'Irrigation (Martil)</h1>
+    </div>
+</header>
+
+<main class="flex-1 overflow-y-auto p-6">
+    <!-- Grille des métriques principales -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
+        <!-- Température -->
+        <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Température</p>
+                <p class="text-3xl font-bold text-gray-800">24.5°C</p>
+                <p class="text-xs text-green-500">+1.2°C depuis hier</p>
+            </div>
+            <div class="bg-orange-100 p-3 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Humidité -->
+        <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Humidité</p>
+                <p class="text-3xl font-bold text-gray-800">62%</p>
+                <p class="text-xs text-gray-500">Stable</p>
+            </div>
+            <div class="bg-blue-100 p-3 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Pluie -->
+        <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Pluie (24h)</p>
+                <p class="text-3xl font-bold text-gray-800">0.5 mm</p>
+                <p class="text-xs text-green-500">Irrigation suspendue</p>
+            </div>
+            <div class="bg-indigo-100 p-3 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Pression -->
+        <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Pression</p>
+                <p class="text-3xl font-bold text-gray-800">1014 hPa</p>
+                <p class="text-xs text-gray-500">En hausse</p>
+            </div>
+            <div class="bg-teal-100 p-3 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Luminosité -->
+        <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Luminosité</p>
+                <p class="text-3xl font-bold text-gray-800">68k lux</p>
+                <p class="text-xs text-gray-500">Plein soleil</p>
+            </div>
+            <div class="bg-yellow-100 p-3 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section de visualisation et météo -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Graphe (mockup) -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">Niveau d'humidité du sol (7 derniers jours)</h3>
+            <div class="h-64 flex items-end justify-between space-x-4">
+                <!-- Faux graphe -->
+                <div class="text-center">
+                    <div class="w-10 h-24 bg-green-200 rounded-t-lg"></div><p class="text-xs mt-1">Lun</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-32 bg-green-400 rounded-t-lg"></div><p class="text-xs mt-1">Mar</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-40 bg-green-400 rounded-t-lg"></div><p class="text-xs mt-1">Mer</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-20 bg-green-200 rounded-t-lg"></div><p class="text-xs mt-1">Jeu</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-48 bg-green-500 rounded-t-lg"></div><p class="text-xs mt-1">Ven</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-36 bg-green-400 rounded-t-lg"></div><p class="text-xs mt-1">Sam</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-56 bg-green-500 rounded-t-lg"></div><p class="text-xs mt-1">Dim</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Météo & Activités -->
+        <div class="bg-white p-6 rounded-xl shadow-lg space-y-6">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Météo à Martil</h3>
+                <div class="flex items-center space-x-4">
+                    <img src="http://openweathermap.org/img/wn/02d@2x.png" alt="weather icon" class="w-16 h-16">
+                    <div>
+                        <p class="text-3xl font-bold text-gray-800">26°C</p>
+                        <p class="text-gray-500">Peu nuageux</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t pt-4">
+                <h3 class="text-lg font-semibold text-gray-700 mb-3">Activité Récente</h3>
+                <ul class="space-y-3">
+                    <li class="flex items-center text-sm">
+                        <span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">OK</span>
+                        Arrosage terminé - Zone Parc Nord
+                        <span class="ml-auto text-gray-400">14:30</span>
+                    </li>
+                    <li class="flex items-center text-sm">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">INFO</span>
+                        Synchronisation des données capteur #3
+                        <span class="ml-auto text-gray-400">14:25</span>
+                    </li>
+                    <li class="flex items-center text-sm">
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">ALERTE</span>
+                        Niveau d'eau bas - Réservoir Est
+                        <span class="ml-auto text-gray-400">12:10</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
